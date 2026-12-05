@@ -2,42 +2,69 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { User } from '../shared/types/User';
 
-const localUser = { username: '1', password: '1' };
-
-const isValid = (u: User | null) =>
-  u?.username === localUser.username && u?.password === localUser.password;
+type Session = { token: string; username: string };
 
 type AuthContextType = {
   user: User | null;
-  login: (user: User, remember: boolean) => boolean;
+  login: (user: User, remember: boolean) => Promise<string | null>;
+  register: (user: User) => Promise<string | null>;
   logout: () => void;
+  deleteAccount: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+async function post(url: string, body: User) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { ok: res.ok, data: await res.json() };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
+  const [session, setSession] = useState<Session | null>(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('user') || 'null');
-      return isValid(saved) ? saved : null;
+      return JSON.parse(localStorage.getItem('session') || 'null');
     } catch {
       return null;
     }
   });
 
-  const login = (u: User, remember: boolean) => {
-    if (!isValid(u)) return false;
-    setUser(u);
-    if (remember) localStorage.setItem('user', JSON.stringify(u));
-    return true;
+  const login = async (u: User, remember: boolean) => {
+    const { ok, data } = await post('/api/login', u);
+    if (!ok) return data.error as string;
+    setSession(data);
+    if (remember) localStorage.setItem('session', JSON.stringify(data));
+    return null;
+  };
+
+  const register = async (u: User) => {
+    const { ok, data } = await post('/api/register', u);
+    return ok ? null : (data.error as string);
   };
 
   const logout = () => {
-    localStorage.removeItem('user');
-    setUser(null);
+    localStorage.removeItem('session');
+    setSession(null);
   };
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  const deleteAccount = async () => {
+    await fetch('/api/me', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${session?.token}` },
+    });
+    logout();
+  };
+
+  const user = session ? { username: session.username } : null;
+
+  return (
+    <AuthContext.Provider value={{ user, login, register, logout, deleteAccount }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => {

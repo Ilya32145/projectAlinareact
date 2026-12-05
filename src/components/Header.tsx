@@ -1,85 +1,91 @@
 import { NavLink } from 'react-router-dom';
-import Input from './Input';
-import {
-  AppstoreOutlined,
-  LogoutOutlined,
-  MailOutlined,
-  PieChartOutlined,
-} from '@ant-design/icons';
-import { SideMenu, type SideMenuItem } from './SideMenu';
-import { useState } from 'react';
 import { useAuth } from '../app/AuthContext';
-
-const items: SideMenuItem[] = [
-  { key: '1', icon: <PieChartOutlined />, label: 'Option 1' },
-  {
-    key: 'sub1',
-    icon: <MailOutlined />,
-    label: 'Navigation One',
-    children: [{ key: '5', label: 'Option 5' }],
-  },
-  {
-    key: 'sub2',
-    icon: <AppstoreOutlined />,
-    label: 'Navigation Two',
-    children: [{ key: '9', label: 'Option 9' }],
-  },
-  { type: 'divider' },
-  { key: 'logout', icon: <LogoutOutlined />, label: 'Выйти', danger: true },
-];
-
-const linkStyle = ({ isActive }: { isActive: boolean }) => ({
-  backgroundColor: isActive ? 'purple' : 'rgb(230, 129, 196)',
-  borderRadius: '15px',
-  padding: '10px',
-  color: 'white',
-  textDecoration: 'none',
-});
+import { Dropdown } from './ui/DropDown';
+import { AlignLeftOutlined, HeartOutlined, ShoppingOutlined } from '@ant-design/icons';
+import { Avatar } from './ui/Avatar';
+import { Button } from './ui';
+import { Icon } from './ui/Icon';
+import { Text } from './ui/Text';
 
 export function Header() {
-  const [key, setKey] = useState('1');
-
-  const { user, logout } = useAuth();
-
-  const handleSelect = (selected: string) => {
-    if (selected === 'logout') {
-      logout();
-      localStorage.removeItem('user');
-      return;
-    }
-    setKey(selected);
-  };
+  const { logout } = useAuth();
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '16px',
-        padding: '8px 16px',
-      }}
-    >
-      <nav style={{ display: 'flex', gap: '10px', padding: '10px' }}>
-        <NavLink to="/" style={linkStyle}>
-          Home
-        </NavLink>
-        <NavLink to="/about" style={linkStyle}>
-          About
-        </NavLink>
-        <Input title="Введите текст" />
-      </nav>
-      <div className="user-info" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-        <SideMenu
-          theme="light"
-          items={items}
-          selectedKey={key}
-          onSelect={handleSelect}
-          defaultOpenKeys={['sub1']}
+    <header className="header">
+      {/* Левая часть */}
+      <nav
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '20px',
+          flexShrink: 0,
+        }}
+      >
+        <Dropdown
+          variant="text"
+          onSelect={(key) => {
+            if (key === 'logout') logout();
+          }}
+          items={[
+            { key: 'settings', label: 'Настройки' },
+            { key: 'logout', label: 'Выйти', danger: true },
+          ]}
+          icon={<AlignLeftOutlined style={{ fontSize: 24 }} />}
         />
 
-        <h4>Вы на аккаунте: {user?.username}</h4>
+        <NavLink to="/">
+          <Text variant="body">Home</Text>
+        </NavLink>
+
+        <NavLink to="/about">
+          <Text variant="body">Collections</Text>
+        </NavLink>
+      </nav>
+
+      {/* Правая часть */}
+      <Icon src="/diamond.png" size={60} />
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 16, // расстояние между сердцем, Cart и аватаром
+          flexShrink: 0,
+        }}
+      >
+        <Button
+          variant="outline"
+          shape="circle"
+          color="#222"
+          icon={<HeartOutlined style={{ fontSize: 20, color: 'white' }} />}
+          style={{ width: 40, height: 40, borderWidth: 5, background: '#222' }}
+          aria-label="Избранное"
+          onClick={() => alert('Прив')}
+        />
+
+        <div style={{ display: 'flex' }}>
+          <Button onClick={() => alert('Привет')} style={{ borderRadius: '50px', padding: '18px' }}>
+            <Text variant="body">Cart</Text>
+          </Button>
+          <Button
+            variant="outline"
+            shape="circle"
+            color="#222"
+            icon={<ShoppingOutlined style={{ fontSize: 20 }} />}
+            style={{
+              width: 40,
+              height: 40,
+              borderWidth: 5,
+              background: '#fff',
+              marginLeft: -14, // насколько круг налезает на Cart
+              position: 'relative', // нужно, чтобы сработал zIndex
+              zIndex: 1, // круг поверх Cart
+            }}
+            aria-label="Сумка"
+          />
+        </div>
+
+        <Avatar size={40} />
       </div>
-    </div>
+    </header>
   );
 }

@@ -1,0 +1,35 @@
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #222 transparent;
+}
+
+a {
+  text-decoration: none;
+  color: #222;
+}
+
+body {
+  padding: 20px 52px;
+  margin: 0;
+  min-height: 100vh;
+  background-color: #efefee;
+  background-image:
+    /* мелкое зерно */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    /* крупные пятна и потёртости */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><filter id='b' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='4'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.4  0 0 0 0 0.4  0 0 0 0.35 -0.08'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-attachment: fixed;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 20px;
+  padding-top: 52px;
+  margin-bottom: 78px;
+}

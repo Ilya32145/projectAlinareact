@@ -1,6 +1,6 @@
 import type { FormProps } from 'antd';
 import { Button, Checkbox, Form, Input } from 'antd';
-import type { User } from '../shared/types/User';
+import type { User } from '../../shared/types/User';
 
 export type FieldType = {
   username?: string;
@@ -10,9 +10,10 @@ export type FieldType = {
 
 type Props = {
   onLogin: (u: User, remember: boolean) => void;
+  isRegister?: boolean;
 };
 
-export function SignUpMenu({ onLogin }: Props) {
+export function SignUpMenu({ onLogin, isRegister }: Props) {
   const onFinish: FormProps<FieldType>['onFinish'] = (values) => {
     onLogin(
       {
@@ -49,13 +50,15 @@ export function SignUpMenu({ onLogin }: Props) {
         <Input.Password />
       </Form.Item>
 
-      <Form.Item<FieldType> name="remember" valuePropName="checked" label={null}>
-        <Checkbox>Remember me</Checkbox>
-      </Form.Item>
+      {!isRegister && (
+        <Form.Item<FieldType> name="remember" valuePropName="checked" label={null}>
+          <Checkbox>Remember me</Checkbox>
+        </Form.Item>
+      )}
 
       <Form.Item label={null}>
         <Button type="primary" htmlType="submit">
-          Submit
+          {isRegister ? 'Sign up' : 'Submit'}
         </Button>
       </Form.Item>
     </Form>

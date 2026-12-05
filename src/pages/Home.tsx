@@ -1,10 +1,22 @@
-import { Carousel } from '../components/Carousel';
+import { NavLink } from 'react-router-dom';
+import { Text } from '../components/ui/Text';
+import { Input } from '../components/ui';
 
 export default function Home() {
   return (
     <>
-      <h1 style={{ margin: '2% auto', textAlign: 'center' }}>Главная</h1>
-      <Carousel />
+      <nav style={{ display: 'flex', flexDirection: 'column', width: '1px' }}>
+        <NavLink to="/man">
+          <Text variant="label">MAN</Text>
+        </NavLink>
+        <NavLink to="/woman">
+          <Text variant="label">WOMAN</Text>
+        </NavLink>
+        <NavLink to="/kids">
+          <Text variant="label">KIDS</Text>
+        </NavLink>
+      </nav>
+      <Input />
     </>
   );
 }
